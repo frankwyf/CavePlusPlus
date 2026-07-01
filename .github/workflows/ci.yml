@@ -25,6 +25,36 @@ jobs:
       - name: Test
         run: cd build && ctest --output-on-failure -C ${{ matrix.build_type }}
 
+  coverage-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Install gcovr
+        run: pip install gcovr
+      - name: Configure (coverage)
+        run: cmake -B build-cov -DCMAKE_BUILD_TYPE=Debug -DCAVE_BUILD_TESTS=ON -DCAVE_ENABLE_COVERAGE=ON
+      - name: Build (coverage)
+        run: cmake --build build-cov --config Debug
+      - name: Test (coverage)
+        run: cd build-cov && ctest --output-on-failure -C Debug
+      - name: Coverage summary
+        run: gcovr --root . --filter src --print-summary
+      - name: Generate coverage reports
+        run: |
+          gcovr --root . --filter src --xml-pretty --output build-cov/coverage.xml
+          gcovr --root . --filter src --html-details --output build-cov/coverage.html
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            build-cov/coverage.xml
+            build-cov/coverage.html
+
   build-windows:
     runs-on: windows-latest
     strategy:

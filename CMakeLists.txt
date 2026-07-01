@@ -15,12 +15,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Options
 option(CAVE_BUILD_TESTS "Build unit tests" ON)
 option(CAVE_ENABLE_ASAN "Enable AddressSanitizer (debug builds)" OFF)
+option(CAVE_ENABLE_COVERAGE "Enable code coverage instrumentation (non-MSVC)" OFF)
 
 # Compiler warnings
 if(MSVC)
     add_compile_options(/W4 /permissive-)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
+    if(CAVE_ENABLE_COVERAGE)
+        add_compile_options(-O0 -g --coverage)
+        add_link_options(--coverage)
+    endif()
     if(CAVE_ENABLE_ASAN)
         add_compile_options(-fsanitize=address -fno-omit-frame-pointer)
         add_link_options(-fsanitize=address)
