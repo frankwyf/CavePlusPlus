@@ -1,8 +1,15 @@
-add_executable(cave_tests
-    test_smoke.cpp
-)
+function(add_cave_test test_name)
+    add_executable(${test_name} ${test_name}.cpp)
+    target_link_libraries(${test_name} PRIVATE cave_engine)
+    target_include_directories(${test_name} PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    add_test(NAME ${test_name} COMMAND ${test_name})
+endfunction()
 
-target_link_libraries(cave_tests PRIVATE cave_engine)
-target_include_directories(cave_tests PRIVATE ${PROJECT_SOURCE_DIR}/include)
-
-add_test(NAME smoke COMMAND cave_tests)
+add_cave_test(test_smoke)
+add_cave_test(test_location)
+add_cave_test(test_cave)
+add_cave_test(test_move)
+add_cave_test(test_place)
+add_cave_test(test_throw)
+add_cave_test(test_explode)
+add_cave_test(test_deep_copy)
